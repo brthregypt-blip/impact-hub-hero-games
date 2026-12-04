@@ -69,15 +69,15 @@ body{font-family:Cairo,system-ui,sans-serif;background:radial-gradient(1200px 60
       <div id="item">📻<div class="dmg"></div></div>
       <div id="tags">
         <div class="tag bid" id="tagBid">المزاد: <b>20</b><small>السعر المطلوب</small></div>
-        <div class="tag" id="tagVal">قيمته: <b>40</b><small>بيتباع بكام</small></div>
+        <div class="tag" id="tagVal">قيمته: <b>40</b><small>يُباع بكم</small></div>
       </div>
     </div>
     <div id="belt"></div>
     <div id="spark"><div class="ant"></div><div class="head"><div class="eye l"></div><div class="eye r"></div></div><div class="body"></div></div>
   </div>
   <div id="acts">
-    <button class="btn" id="bBuy">اشتري 🛒</button>
-    <button class="btn grey" id="bPass">سيبها ➡️</button>
+    <button class="btn" id="bBuy">اشترِ 🛒</button>
+    <button class="btn grey" id="bPass">اتركها ➡️</button>
   </div>
 </div>
 <div id="toast"></div>
@@ -89,7 +89,7 @@ const $=id=>document.getElementById(id);
 
 const ITEMS=[
   {e:'📻',n:'راديو'},{e:'🪑',n:'كرسي'},{e:'🧸',n:'دبدوب'},{e:'⌚',n:'ساعة'},
-  {e:'📚',n:'كتب'},{e:'🪞',n:'مراية'},{e:'🚲',n:'عجلة'},{e:'🎸',n:'جيتار'}
+  {e:'📚',n:'كتب'},{e:'🪞',n:'مرآة'},{e:'🚲',n:'دراجة'},{e:'🎸',n:'جيتار'}
 ];
 const LEVELS=[
   {budget:100,rivals:0,repair:false,hidden:false,lots:4},
@@ -119,7 +119,7 @@ function newLot(){
   $('item').firstChild.textContent=it.e;
   $('item').querySelector('.dmg').textContent=repair>0?'🔧':'';
   $('tagBid').innerHTML='المزاد: <b>'+price+'</b><small>السعر المطلوب</small>';
-  $('tagVal').innerHTML= L.hidden ? 'قيمته: <b>؟</b><small>اعرف من شكلها</small>' : 'قيمته: <b>'+val+'</b><small>بيتباع بكام</small>';
+  $('tagVal').innerHTML= L.hidden ? 'قيمته: <b>؟</b><small>خمّن من شكلها</small>' : 'قيمته: <b>'+val+'</b><small>يُباع بكم</small>';
   if(L.repair && repair>0) $('tagVal').innerHTML+='';
   $('budget').textContent=S.budget;
   $('profit').textContent=S.profit;
@@ -137,7 +137,7 @@ function newLot(){
       S.rivBid=S.cur.price+rnd(5,20);
       $('riv0').classList.add('hi');
       $('riv0').querySelector('div:last-child').textContent=S.rivBid;
-      toast('منافسك زايد لـ '+S.rivBid+'!');
+      toast('زايد منافسك إلى '+S.rivBid+'!');
       beep(380,.12,'square',.1);
     },1200);
   }
@@ -146,21 +146,21 @@ function buy(){
   if(S.busy)return;S.busy=true;
   const c=S.cur;
   const pay=Math.max(c.price,S.rivBid);
-  if(pay>S.budget){toast('مش معاك فلوس كفاية 😅');S.busy=false;return;}
+  if(pay>S.budget){toast('ليس معك مال كافٍ 😅');S.busy=false;return;}
   const total=pay+c.repair;
   const gain=c.val-total;
   S.budget-=total;
   S.profit+=gain;
   $('budget').textContent=S.budget;$('profit').textContent=S.profit;
-  $('tagVal').innerHTML='قيمته: <b>'+c.val+'</b><small>بيتباع بكام</small>';
-  if(gain>=0){chord();toast('كسبت '+gain+' 🎉');}
-  else{beep(200,.3,'sawtooth',.13);toast('خسرت '+Math.abs(gain)+' 😬 دفعت أكتر من قيمته');}
+  $('tagVal').innerHTML='قيمته: <b>'+c.val+'</b><small>يُباع بكم</small>';
+  if(gain>=0){chord();toast('ربحتَ '+gain+' 🎉');}
+  else{beep(200,.3,'sawtooth',.13);toast('خسرتَ '+Math.abs(gain)+' 😬 دفعتَ أكثر من قيمته');}
   setTimeout(nextLot,1700);
 }
 function pass(){
   if(S.busy)return;S.busy=true;
   beep(300,.12);
-  toast('سيبتها — القيمة كانت '+S.cur.val);
+  toast('تركتها — كانت القيمة '+S.cur.val);
   setTimeout(nextLot,1200);
 }
 function nextLot(){
@@ -168,11 +168,11 @@ function nextLot(){
   const L=LEVELS[S.lvl];
   if(S.li>=L.lots){
     if(S.lvl<LEVELS.length-1){
-      modal('<h2>خلصت المستوى '+(S.lvl+1)+' 🎉</h2><div class="stars">⭐⭐⭐</div><p>ربحك '+S.profit+' وباقي معاك '+S.budget+'.<br>المستوى الجاي فيه منافسين وتصليح!</p><button class="btn" id="mNext">يلا!</button>',()=>{
+      modal('<h2>انتهى المستوى '+(S.lvl+1)+' 🎉</h2><div class="stars">⭐⭐⭐</div><p>ربحك '+S.profit+' والمتبقي معك '+S.budget+'.<br>في المستوى التالي منافسون وإصلاح!</p><button class="btn" id="mNext">هيا!</button>',()=>{
         S.lvl++;S.li=0;S.budget=LEVELS[S.lvl].budget;$('budget').textContent=S.budget;closeModal();newLot();
       });
     }else{
-      modal('<h2>مبروك يا '+CHILD+'! 🏆</h2><div class="stars">⭐⭐⭐</div><div id="cert"><div style="font-weight:900">شهادة مزاد سبارك</div><div class="nm">'+CHILD+'</div><div style="font-weight:800">خلّصت التلات مستويات وربحت '+S.profit+' 💰</div></div><button class="btn" id="mAgain">العب تاني</button>',()=>location.reload());
+      modal('<h2>مبروك يا '+CHILD+'! 🏆</h2><div class="stars">⭐⭐⭐</div><div id="cert"><div style="font-weight:900">شهادة مزاد سبارك</div><div class="nm">'+CHILD+'</div><div style="font-weight:800">أنهيتَ المستويات الثلاثة وربحتَ '+S.profit+' 💰</div></div><button class="btn" id="mAgain">العب مرة أخرى</button>',()=>location.reload());
     }
     return;
   }
