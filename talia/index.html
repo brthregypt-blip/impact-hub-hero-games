@@ -129,7 +129,7 @@ body{
       <div class="eye l"></div><div class="eye r"></div><div class="mouth"></div>
     </div>
     <div id="bubble">
-      <div id="orderTxt">عايز بيتزا…</div>
+      <div id="orderTxt">أريد بيتزا…</div>
       <div id="orderPics"></div>
       <div id="patienceWrap"><div id="patience"></div></div>
     </div>
@@ -157,8 +157,8 @@ body{
 
   <div id="tray"></div>
   <div id="acts">
-    <button class="btn orange" id="bBake">دخّل الفرن 🔥</button>
-    <button class="btn" id="bServe" disabled>قدّم للزبون ✅</button>
+    <button class="btn orange" id="bBake">أدخِل الفرن 🔥</button>
+    <button class="btn" id="bServe" disabled>قدِّم للزبون ✅</button>
   </div>
 </div>
 <div id="toast"></div>
@@ -169,7 +169,7 @@ const params=new URLSearchParams(location.search);
 const CHILD=(params.get('child')||'بطل').slice(0,14);
 
 const ING={
-  dough:{e:'🫓',n:'عجين'},sauce:{e:'🥫',n:'صوص'},cheese:{e:'🧀',n:'جبنة'},
+  dough:{e:'🫓',n:'عجين'},sauce:{e:'🥫',n:'صلصة'},cheese:{e:'🧀',n:'جبنة'},
   tomato:{e:'🍅',n:'طماطم'},olive:{e:'🫒',n:'زيتون'},pepper:{e:'🫑',n:'فلفل'}
 };
 const TOPPINGS=['tomato','olive','pepper'];
@@ -209,7 +209,7 @@ function newCustomer(){
   const o=curOrder();
   const pics=Object.entries(o.need).map(([k,n])=>`<span class="chip">${ING[k].e} × ${n}</span>`).join('');
   $('orderPics').innerHTML=pics;
-  $('orderTxt').textContent='عايز بيتزا فيها:';
+  $('orderTxt').textContent='أريد بيتزا فيها:';
   resetBoard();
   S.patience=1;
   $('patience').style.width='100%';
@@ -221,7 +221,7 @@ function newCustomer(){
     $('patience').style.width=(S.patience*100)+'%';
     if(S.patience<.35)$('patience').style.background='linear-gradient(90deg,#ff9a3c,#ffcf5c)';
     if(S.patience<.15)$('patience').style.background='linear-gradient(90deg,#e04b39,#ff7a6b)';
-    if(S.patience<=0){clearInterval(S.pid);toast('الزبون زهق ومشي 😕');beep(180,.25,'sawtooth',.14);setTimeout(()=>{newCustomer();},900);}
+    if(S.patience<=0){clearInterval(S.pid);toast('الزبون مَلَّ وغادر 😕');beep(180,.25,'sawtooth',.14);setTimeout(()=>{newCustomer();},900);}
   },100);
   renderTray();
 }
@@ -233,7 +233,7 @@ function resetBoard(){
   $('bake').style.width='0%';
   $('ovenSlot').classList.remove('hot');
   $('bServe').disabled=true;
-  $('bBake').disabled=false;$('bBake').textContent='دخّل الفرن 🔥';
+  $('bBake').disabled=false;$('bBake').textContent='أدخِل الفرن 🔥';
   renderTray();
 }
 function renderTray(){
@@ -255,10 +255,10 @@ function renderTray(){
 function addIng(k){
   if(S.baking||S.baked)return;
   if(k==='dough'){if(S.dough)return;S.dough=true;$('doughLayer').style.opacity=1;beep(420,.08);}
-  else if(k==='sauce'){if(!S.dough){toast('حط العجين الأول');return;}if(S.sauce)return;S.sauce=true;sauceEl.style.opacity=1;beep(480,.08);}
-  else if(k==='cheese'){if(!S.sauce){toast('حط الصوص الأول');return;}S.cheese=true;cheeseEl.style.opacity=1;S.placed['cheese']=(S.placed['cheese']||0)+1;beep(540,.08);}
+  else if(k==='sauce'){if(!S.dough){toast('ضع العجين أولًا');return;}if(S.sauce)return;S.sauce=true;sauceEl.style.opacity=1;beep(480,.08);}
+  else if(k==='cheese'){if(!S.sauce){toast('ضع الصلصة أولًا');return;}S.cheese=true;cheeseEl.style.opacity=1;S.placed['cheese']=(S.placed['cheese']||0)+1;beep(540,.08);}
   else{
-    if(!S.cheese){toast('لازم جبنة الأول');return;}
+    if(!S.cheese){toast('يجب وضع الجبنة أولًا');return;}
     S.placed[k]=(S.placed[k]||0)+1;
     placeTop(k);
     beep(620+S.placed[k]*30,.06);
@@ -278,11 +278,11 @@ function placeTop(k){
 const BAKE_MS=6000, PERFECT=[0.62,0.86];
 function bake(){
   if(S.baking||S.baked)return;
-  if(!S.cheese){toast('البيتزا لسه فاضية');return;}
+  if(!S.cheese){toast('البيتزا ما زالت فارغة');return;}
   S.baking=true;S.bakeT=0;
-  $('bBake').disabled=false;$('bBake').textContent='طلّعها من الفرن 🍕';
+  $('bBake').disabled=false;$('bBake').textContent='أخرِجها من الفرن 🍕';
   $('ovenSlot').classList.add('hot');
-  toast('في الفرن… استنى لما يبقى لونه دهبي 🔥');
+  toast('في الفرن… انتظر حتى يصبح لونها ذهبيًا 🔥');
   beep(300,.2,'sawtooth',.12);
   const t0=performance.now();
   S.bakeid=setInterval(()=>{
@@ -292,9 +292,9 @@ function bake(){
     $('bake').style.background = p>PERFECT[1] ? 'linear-gradient(90deg,#5b3a1e,#2e1a08)' : (p>=PERFECT[0]?'linear-gradient(90deg,#7ee06a,#3f9c47)':'linear-gradient(90deg,#ffd166,#ff9a3c)');
     if(p>=1){clearInterval(S.bakeid);S.baking=false;S.baked=true;S.overbaked=true;
       $('ovenSlot').classList.remove('hot');
-      $('bBake').disabled=true;$('bBake').textContent='حرقتها 🔥';
+      $('bBake').disabled=true;$('bBake').textContent='احترقت 🔥';
       $('bServe').disabled=false;
-      beep(200,.3,'sawtooth',.12);toast('حرقتها! 😖 قدمها كده وهتخسر');
+      beep(200,.3,'sawtooth',.12);toast('احترقت! 😖 إن قدّمتها هكذا ستخسر');
     }else if(p>=PERFECT[1]&&!S.overbaked){S.overbaked=true;beep(220,.2,'square',.12);}
   },60);
 }
@@ -304,9 +304,9 @@ function takeOut(){
   $('bBake').disabled=true;
   $('ovenSlot').classList.remove('hot');
   $('bServe').disabled=false;
-  if(S.bakeT<PERFECT[0]){S.undercooked=true;$('bBake').textContent='نيّة 😕';toast('لسه نيّة… كان لازم تستنى شوية');beep(220,.2,'square',.12);}
-  else if(S.bakeT>PERFECT[1]){S.overbaked=true;$('bBake').textContent='محرقة 😖';toast('حرقتها! 😖');beep(200,.3,'sawtooth',.12);}
-  else{$('bBake').textContent='مظبوطة 🌟';toast('لونها دهبي! 🌟');beep(700,.12,'triangle',.14);}
+  if(S.bakeT<PERFECT[0]){S.undercooked=true;$('bBake').textContent='نيئة 😕';toast('ما زالت نيئة… كان عليك الانتظار قليلًا');beep(220,.2,'square',.12);}
+  else if(S.bakeT>PERFECT[1]){S.overbaked=true;$('bBake').textContent='محروقة 😖';toast('احترقت! 😖');beep(200,.3,'sawtooth',.12);}
+  else{$('bBake').textContent='مضبوطة 🌟';toast('لونها ذهبي! 🌟');beep(700,.12,'triangle',.14);}
 }
 
 /* ---------- serving ---------- */
@@ -314,12 +314,12 @@ function serve(){
   if(!S.baked)return;
   const o=curOrder();
   let ok=true,why='';
-  Object.keys(o.need).forEach(k=>{if((S.placed[k]||0)!==o.need[k]){ok=false;why='الكمية مش مظبوطة';}});
+  Object.keys(o.need).forEach(k=>{if((S.placed[k]||0)!==o.need[k]){ok=false;why='الكمية غير مضبوطة';}});
   if(ok&&(S.bakeT>PERFECT[1])){ok=false;why='البيتزا محروقة';}
-  if(ok&&S.undercooked){ok=false;why='البيتزا لسه نيّة';}
+  if(ok&&S.undercooked){ok=false;why='البيتزا ما زالت نيئة';}
   if(!ok){
     beep(200,.25,'sawtooth',.14);
-    toast('الزبون مش راضي: '+why+' 😕');
+    toast('الزبون غير راضٍ: '+why+' 😕');
     setTimeout(()=>{newCustomer();},1000);
     return;
   }
@@ -329,7 +329,7 @@ function serve(){
   S.stars++;
   clearInterval(S.pid);
   chord();
-  toast((perfect?'بيتزا مثالية! 🌟 +':'تمام! +')+pay+' عملة');
+  toast((perfect?'بيتزا مثالية! 🌟 +':'أحسنت! +')+pay+' عملة');
   S.oi++;
   setTimeout(()=>{
     if(S.oi>=LEVELS[S.lvl].orders.length){levelDone();}
@@ -339,13 +339,13 @@ function serve(){
 function levelDone(){
   clearInterval(S.pid);
   if(S.lvl<LEVELS.length-1){
-    modal(`<h2>خلصت المستوى ${S.lvl+1} 🎉</h2><div class="stars">⭐⭐⭐</div><p>جمعت ${S.coins} عملة. جاهز للمستوى ${S.lvl+2}؟</p><button class="btn" id="mNext">يلا!</button>`,
+    modal(`<h2>انتهى المستوى ${S.lvl+1} 🎉</h2><div class="stars">⭐⭐⭐</div><p>جمعتَ ${S.coins} عملة. هل أنت جاهز للمستوى ${S.lvl+2}؟</p><button class="btn" id="mNext">هيا!</button>`,
       ()=>{S.lvl++;S.oi=0;$('lvl').textContent=S.lvl+1;closeModal();newCustomer();});
   }else{
     modal(`<h2>مبروك يا ${CHILD}! 🏆</h2><div class="stars">⭐⭐⭐</div>
       <div id="cert"><div style="font-weight:900">شهادة بيتزا تاليا</div><div class="nm">${CHILD}</div>
-      <div style="font-weight:800">خلّصت التلات مستويات وجمعت ${S.coins} عملة 🍕</div></div>
-      <button class="btn" id="mAgain">العب تاني</button>`,()=>{location.reload();});
+      <div style="font-weight:800">أنهيتَ المستويات الثلاثة وجمعتَ ${S.coins} عملة 🍕</div></div>
+      <button class="btn" id="mAgain">العب مرة أخرى</button>`,()=>{location.reload();});
   }
 }
 function modal(html,onBtn){
