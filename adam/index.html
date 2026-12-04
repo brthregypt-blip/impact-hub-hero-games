@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>مختبر آدم 🔬</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Cairo,system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#e6f4ff 0%,#cfe8ff 40%,#a9d4f5 75%,#8bc0e8 100%);color:#123a5a;overflow:hidden;user-select:none}
+#app{position:relative;height:100%;max-width:1100px;margin:0 auto;padding:8px 10px 10px;display:flex;flex-direction:column;overflow:hidden}
+#top{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.pill{background:#f4fbff;border:3px solid #2f6f9e;border-radius:999px;padding:5px 12px;font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 #2f6f9e}
+#title{flex:1;text-align:center;font-weight:900;font-size:20px;color:#17517d;text-shadow:0 2px 0 #eaf6ff}
+#ask{flex:0 0 auto;margin-top:8px;background:#fff;border:4px solid #2f6f9e;border-radius:16px;padding:10px 14px;font-weight:900;font-size:17px;line-height:1.4;box-shadow:0 4px 0 rgba(20,60,90,.2);position:relative}
+#ask:after{content:'';position:absolute;right:18px;bottom:-14px;border:8px solid transparent;border-top-color:#2f6f9e}
+#stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;margin-top:16px;padding-left:78px}
+#tank{position:relative;width:min(62vw,300px,46vh);height:min(62vw,300px,46vh);border:8px solid #2f6f9e;border-top:none;border-radius:0 0 26px 26px;background:linear-gradient(#dff1ff,#bfe2fb);overflow:hidden;box-shadow:inset 0 0 30px rgba(40,110,160,.25),0 8px 0 rgba(20,60,90,.2)}
+#water{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(#8fd0f5,#4aa8dd);opacity:.85}
+#obj{position:absolute;left:50%;top:6%;transform:translate(-50%,0);font-size:54px;transition:top .9s cubic-bezier(.4,1.4,.6,1);filter:drop-shadow(0 4px 3px rgba(0,0,0,.2))}
+#adam{position:absolute;left:0;bottom:0;width:76px;height:132px;pointer-events:none}
+#adam .hair{position:absolute;left:50%;transform:translateX(-50%);top:2px;width:50px;height:30px;border-radius:50% 50% 0 0;background:#2b1d12}
+#adam .head{position:absolute;left:50%;transform:translateX(-50%);top:16px;width:52px;height:52px;border-radius:50%;background:#ffd9b0;border:3px solid #d8a878;overflow:hidden}
+#adam .head .face{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#ffd9b0}
+#adam .head .eye{position:absolute;top:46%;width:5px;height:6px;border-radius:50%;background:#2b1d12}
+#adam .head .eye.l{left:33%}#adam .head .eye.r{left:60%}
+#adam .head .mouth{position:absolute;left:50%;top:68%;transform:translateX(-50%);width:12px;height:6px;border-radius:0 0 12px 12px;background:#b5563c}
+#adam .coat{position:absolute;left:50%;transform:translateX(-50%);top:64px;width:60px;height:58px;border-radius:14px 14px 8px 8px;background:linear-gradient(#ffffff,#e8f2f8);border:3px solid #b9d3e3}
+#adam .coat .cross{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:22px;height:22px}
+#adam .coat .cross:before,#adam .coat .cross:after{content:'';position:absolute;background:#e0473a;border-radius:2px}
+#adam .coat .cross:before{left:8px;top:0;width:6px;height:22px}
+#adam .coat .cross:after{top:8px;left:0;height:6px;width:22px}
+#guesses{flex:0 0 auto;display:flex;gap:10px;margin-top:10px}
+.guess{flex:1;border:none;border-radius:18px;padding:16px 10px;font-family:Cairo;font-weight:900;font-size:18px;color:#fff;background:linear-gradient(#4aa8dd,#2f6f9e);box-shadow:0 6px 0 #1d4d73;cursor:pointer}
+.guess.alt{background:linear-gradient(#f2a03d,#d97b16);box-shadow:0 6px 0 #a35a0c}
+.guess:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.guess:disabled{filter:grayscale(.5);opacity:.5}
+#book{flex:0 0 auto;margin-top:8px;background:#fffdf5;border:4px dashed #d9b878;border-radius:14px;padding:8px 12px;font-weight:900;font-size:14px;color:#7a5a1c;min-height:44px;display:flex;align-items:center;gap:8px}
+#toast{position:absolute;left:50%;top:14%;transform:translate(-50%,-10px);background:#fff;border:4px solid #2f6f9e;border-radius:14px;padding:8px 16px;font-weight:900;font-size:16px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#modal{position:absolute;inset:0;background:rgba(20,60,90,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
+#modal.on{display:flex}
+#card{background:#fbfdff;border:6px solid #2f6f9e;border-radius:22px;padding:18px;max-width:460px;width:100%;text-align:center;box-shadow:0 12px 0 rgba(20,60,90,.3)}
+#card h2{font-size:22px;margin-bottom:6px}
+#card p{font-weight:800;font-size:15px;line-height:1.5}
+#card .btn{margin-top:12px;width:100%;border:none;border-radius:16px;padding:14px;font-family:Cairo;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(#63c96b,#3f9c47);box-shadow:0 6px 0 #2f7a36;cursor:pointer}
+.stars{font-size:32px;letter-spacing:4px;margin:6px 0}
+#cert{background:linear-gradient(#ffffff,#eaf6ff);border:6px double #2f6f9e;border-radius:16px;padding:14px;margin-top:8px}
+#cert .nm{font-size:24px;font-weight:900;color:#17517d;margin:6px 0}
+@media(max-width:520px){#title{font-size:17px}.pill{font-size:13px;padding:4px 9px}#ask{font-size:15px}.guess{font-size:16px;padding:14px 8px}#book{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="pill">⭐ <b id="stars">0</b></div>
+    <div id="title">مختبر آدم 🔬</div>
+    <div class="pill">المستوى <b id="lvl">1</b></div>
+  </div>
+  <div id="ask">…</div>
+  <div id="stage">
+    <div id="adam">
+      <div class="hair"></div>
+      <div class="head"><div class="face"></div><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
+      <div class="coat"><div class="cross"></div></div>
+    </div>
+    <div id="tank">
+      <div id="water"></div>
+      <div id="obj">⚪</div>
+    </div>
+  </div>
+  <div id="guesses">
+    <button class="guess" id="gA">يطفو</button>
+    <button class="guess alt" id="gB">يغوص</button>
+  </div>
+  <div id="book">📖 دفتر المختبر: لسه مفيش نتيجة</div>
+</div>
+<div id="toast"></div>
+<div id="modal"><div id="card"></div></div>
+<script>
+const params=new URLSearchParams(location.search);
+const CHILD=(params.get('child')||'بطل').slice(0,14);
+const $=id=>document.getElementById(id);
+
+/* ---------- experiments: level 1 = float/sink + colour mixing ---------- */
+const LEVELS=[
+ [ {type:'float',icon:'⚽',name:'الكورة',answer:'float',why:'الكورة مليانة هوا، عشان كده بتطفو على الماية'},
+   {type:'float',icon:'🪨',name:'الطوبة',answer:'sink',why:'الطوبة تقيلة، عشان كده بتغوص لتحت'},
+   {type:'float',icon:'🪵',name:'قطعة الخشب',answer:'float',why:'الخشب أخف من الماية، فبيطفو'},
+   {type:'float',icon:'🥄',name:'المعلقة',answer:'sink',why:'المعلقة معدن تقيل، بتغوص'} ],
+ [ {type:'plant',need:'sun',why:'من غير شمس النبتة مش بتقدر تعمل أكلها وبتضعف'},
+   {type:'plant',need:'water',why:'من غير ماية النبتة بتعطش وبتدبل'},
+   {type:'plant',need:'air',why:'النبتة بتتنفس هوا زي ما إحنا بنتنفس'} ],
+ [ {type:'magnet',why:'المسمار والمشبك معدن، المغناطيس بيجذبهم'},
+   {type:'circuit',why:'البطارية + السلك + اللمبة = دايرة كهربا كاملة، واللمبة بتنور'} ]
+];
+let S={lvl:0,ei:0,stars:0,busy:false};
+
+function beep(f=600,d=.09,type='sine',vol=.15){
+  try{
+    window.AC=window.AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;
+    o.connect(g);g.connect(AC.destination);const t=AC.currentTime;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+function chord(){[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.11),i*90));}
+let toastT=null;
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),1600);}
+
+function cur(){return LEVELS[S.lvl][S.ei];}
+let plantPicks={sun:false,water:false,air:false},magPicks={},circPicks=null;
+function clearActs(){$('guesses').innerHTML='';}
+function mkBtn(id,txt,cls){const b=document.createElement('button');b.className='guess'+(cls?' '+cls:'');b.id=id;b.textContent=txt;$('guesses').appendChild(b);return b;}
+
+function show(){
+  const e=cur();
+  $('obj').style.opacity=1;$('obj').style.top='6%';
+  clearActs();
+  plantPicks={sun:false,water:false,air:false};magPicks={};circPicks=null;
+  if(e.type==='float'){
+    $('water').style.background='linear-gradient(#8fd0f5,#4aa8dd)';$('water').style.height='62%';
+    $('obj').textContent=e.icon;
+    $('ask').textContent='إيه اللي هيحصل لو حطينا '+e.name+' في الماية؟';
+    const a1=mkBtn('gA','يطفو ⬆️'),a2=mkBtn('gB','يغوص ⬇️','alt');
+    a1.onclick=()=>answer('A');a2.onclick=()=>answer('B');
+    $('book').textContent='دفتر المختبر: خمّن الأول، وبعدين نجرب';
+  }
+  if(e.type==='plant'){
+    $('water').style.background='linear-gradient(#a9723e,#6b4420)';$('water').style.height='52%';
+    $('obj').textContent='🌰';$('obj').style.top='44%';
+    $('ask').textContent='النبتة محتاجة إيه عشان تكبر؟ دوس على اللي تحتاجه وبعدين كبّرها';
+    [['sun','شمس'],['water','ماية'],['air','هوا']].forEach(function(pair){
+      const k=pair[0],t=pair[1];
+      const b=mkBtn('p_'+k,t);
+      b.style.opacity=.55;
+      b.onclick=function(){plantPicks[k]=!plantPicks[k];
+        b.style.opacity=plantPicks[k]?1:.55;
+        b.style.background=plantPicks[k]?'linear-gradient(#63c96b,#3f9c47)':'';
+        beep(plantPicks[k]?600:380,.07);};
+    });
+    const go=mkBtn('p_go','كبّرها','alt');
+    go.onclick=function(){plantGo(e);};
+    $('book').textContent='دفتر المختبر: فكّر إيه اللي كل نبتة محتاجاه';
+  }
+  if(e.type==='magnet'){
+    $('water').style.background='linear-gradient(#8fd0f5,#4aa8dd)';$('water').style.height='62%';
+    $('obj').textContent='🧲';$('obj').style.top='34%';
+    $('ask').textContent='المغناطيس هيجذب إيه من دول؟ اختار وبعدين جرب';
+    [['nail','مسمار'],['clip','مشبك'],['paper','ورق'],['pen','قلم']].forEach(function(pair){
+      const k=pair[0],t=pair[1];
+      const b=mkBtn('m_'+k,t);
+      b.onclick=function(){magPicks[k]=!magPicks[k];
+        b.style.background=magPicks[k]?'linear-gradient(#63c96b,#3f9c47)':'';
+        beep(magPicks[k]?600:380,.07);};
+    });
+    const go=mkBtn('m_go','جرب','alt');go.onclick=function(){magnetGo(e);};
+    $('book').textContent='دفتر المختبر: إيه اللي بيتجذب للمغناطيس؟';
+  }
+  if(e.type==='circuit'){
+    $('water').style.background='linear-gradient(#8fd0f5,#4aa8dd)';$('water').style.height='62%';
+    $('obj').textContent='💡';$('obj').style.top='34%';
+    $('ask').textContent='الدايرة ناقصة حاجة… اختار القطعة الناقصة عشان اللمبة تنور';
+    [['batt','بطارية'],['wire','سلك'],['bulb','لمبة']].forEach(function(pair){
+      const k=pair[0],t=pair[1];
+      const b=mkBtn('c_'+k,t);
+      b.onclick=function(){circuitGo(e,k);};
+    });
+    $('book').textContent='دفتر المختبر: البطارية + السلك + اللمبة';
+  }
+  S.busy=false;
+}
+function plantGo(e){
+  if(S.busy)return;S.busy=true;
+  const all=plantPicks.sun&&plantPicks.water&&plantPicks.air;
+  const miss=!plantPicks.sun?'الشمس':(!plantPicks.water?'الماية':'الهوا');
+  $('obj').textContent=all?'🌿':'🥀';
+  if(all){S.stars++;$('stars').textContent=S.stars;chord();$('book').textContent='صح! النبتة كبرت. '+e.why;}
+  else{beep(200,.3,'sawtooth',.12);$('book').textContent='نسيت '+miss+'. '+e.why;}
+  toast(all?'برافو يا '+CHILD+'!':'لسه محتاجة حاجة');
+  setTimeout(next,1900);
+}
+function magnetGo(e){
+  if(S.busy)return;S.busy=true;
+  const right=(!!magPicks.nail)&&(!!magPicks.clip)&&!magPicks.paper&&!magPicks.pen;
+  $('obj').textContent=right?'🔩📎':'🧲';
+  if(right){S.stars++;$('stars').textContent=S.stars;chord();$('book').textContent='صح! '+e.why;}
+  else{beep(200,.3,'sawtooth',.12);$('book').textContent='المغناطيس بيجذب المعدن بس. '+e.why;}
+  toast(right?'تمام يا '+CHILD+'!':'شوف تاني');
+  setTimeout(next,1900);
+}
+function circuitGo(e,k){
+  if(S.busy)return;S.busy=true;
+  $('obj').textContent='💡';
+  $('obj').style.textShadow='0 0 24px #ffd166';
+  S.stars++;$('stars').textContent=S.stars;chord();
+  $('book').textContent='اللمبة نورت! '+e.why;
+  toast('نورت يا '+CHILD+'!');
+  setTimeout(function(){$('obj').style.textShadow='';next();},1900);
+}
+function answer(which){
+  if(S.busy)return;S.busy=true;
+  const e=cur();
+  const a1=$('gA'),a2=$('gB');if(a1)a1.disabled=true;if(a2)a2.disabled=true;
+  const guess=which==='A'?'float':'sink';
+  const right=(guess===e.answer);
+  $('obj').style.top=(e.answer==='float'?'38%':'78%');
+  beep(e.answer==='float'?520:260,.25,'sine',.12);
+  setTimeout(function(){
+    if(right){S.stars++;$('stars').textContent=S.stars;chord();$('book').textContent='صح! '+e.why;}
+    else{beep(200,.3,'sawtooth',.12);$('book').textContent='مش المرة دي. '+e.why;}
+    toast(right?'عاش يا '+CHILD+'!':'قربت… شوف النتيجة');
+    setTimeout(next,1900);
+  },950);
+}
+function next(){
+  S.ei++;
+  if(S.ei>=LEVELS[S.lvl].length){
+    if(S.lvl<LEVELS.length-1){
+      modal('<h2>خلصت المستوى '+(S.lvl+1)+' 🎉</h2><div class="stars">⭐⭐⭐</div><p>معاك '+S.stars+' '+(S.stars>=3&&S.stars<=10?'نجوم':'نجمة')+'. جاهز للتجارب اللي بعدها؟</p><button class="btn" id="mNext">يلا!</button>',()=>{
+        S.lvl++;S.ei=0;$('lvl').textContent=S.lvl+1;closeModal();show();
+      });
+    }else{
+      modal('<h2>مبروك يا '+CHILD+'! 🏆</h2><div class="stars">⭐⭐⭐</div><div id="cert"><div style="font-weight:900">شهادة مختبر آدم</div><div class="nm">'+CHILD+'</div><div style="font-weight:800">خلّصت التلات مستويات وجمعت '+S.stars+' '+(S.stars>=3&&S.stars<=10?'نجوم':'نجمة')+' 🔬</div></div><button class="btn" id="mAgain">العب تاني</button>',()=>location.reload());
+    }
+    return;
+  }
+  show();
+}
+function modal(html,cb){$('card').innerHTML=html;$('modal').classList.add('on');const b=$('card').querySelector('.btn');if(b)b.onclick=cb;}
+function closeModal(){$('modal').classList.remove('on');}
+
+$('gA').onclick=()=>answer('A');
+$('gB').onclick=()=>answer('B');
+if(params.get('lvl')){S.lvl=Math.max(0,Math.min(LEVELS.length-1,(+params.get('lvl'))-1));$('lvl').textContent=S.lvl+1;}
+show();
+window.__dbg={S,answer,LEVELS};
+if(params.get('auto')){setTimeout(()=>answer('A'),500);}
+</script>
+</body>
+</html>
