@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>مزاد سبارك 🤖</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Cairo,system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#fff3d6 0%,#ffe0a8 40%,#f5c07a 75%,#e0a45c 100%);color:#5a3517;overflow:hidden;user-select:none}
+#app{position:relative;height:100%;max-width:1100px;margin:0 auto;padding:8px 10px 10px;display:flex;flex-direction:column;overflow:hidden}
+#top{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.pill{background:#fff8ec;border:3px solid #b3703a;border-radius:999px;padding:5px 11px;font-weight:900;font-size:14px;display:flex;align-items:center;gap:5px;box-shadow:0 3px 0 #b3703a;white-space:nowrap}
+#title{flex:1;text-align:center;font-weight:900;font-size:19px;color:#7a3f12;text-shadow:0 2px 0 #fff3dd}
+/* belt */
+#hall{flex:1 1 auto;position:relative;display:flex;flex-direction:column;justify-content:center;min-height:0;margin-top:6px}
+#belt{height:26px;border-radius:999px;background:repeating-linear-gradient(90deg,#8a5227 0 18px,#a2652f 18px 36px);border:4px solid #5e3115;margin-top:10px;box-shadow:0 6px 0 rgba(90,50,20,.25)}
+#lot{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px}
+#item{width:110px;height:110px;border-radius:22px;background:#fff8ec;border:5px solid #b3703a;display:flex;align-items:center;justify-content:center;font-size:58px;box-shadow:0 8px 0 rgba(120,60,20,.22);position:relative}
+#item .dmg{position:absolute;top:-10px;left:-10px;font-size:26px}
+#tags{display:flex;flex-direction:column;gap:6px}
+.tag{background:#fff;border:4px solid #b3703a;border-radius:14px;padding:5px 12px;font-weight:900;font-size:16px;box-shadow:0 4px 0 rgba(120,60,20,.2);white-space:nowrap}
+.tag.bid{border-color:#2f6f9e;color:#17517d;box-shadow:0 4px 0 rgba(20,60,90,.2)}
+.tag small{display:block;font-size:11px;font-weight:800;color:#7a4a22}
+#rivals{display:flex;gap:10px;justify-content:center;margin-bottom:4px;min-height:52px}
+.riv{display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:11px}
+.riv .f{width:44px;height:44px;border-radius:50%;border:4px solid #b3703a;background:#ffe2b8;display:flex;align-items:center;justify-content:center;font-size:22px}
+.riv.hi .f{border-color:#e0473a;box-shadow:0 0 0 4px rgba(224,71,58,.25)}
+#spark{position:absolute;left:0;bottom:0;width:78px;height:126px;pointer-events:none}
+#spark .ant{position:absolute;left:50%;transform:translateX(-50%);top:0;width:4px;height:16px;background:#7a8b99}
+#spark .ant:after{content:'';position:absolute;left:-4px;top:-8px;width:12px;height:12px;border-radius:50%;background:#ffcf5c;box-shadow:0 0 8px #ffcf5c}
+#spark .head{position:absolute;left:50%;transform:translateX(-50%);top:14px;width:58px;height:48px;border-radius:14px;background:linear-gradient(#dfe9f0,#b9c9d6);border:3px solid #6d7f8c;overflow:hidden}
+#spark .eye{position:absolute;top:16px;width:12px;height:12px;border-radius:50%;background:#2f6f9e;box-shadow:0 0 8px #4aa8dd}
+#spark .eye.l{left:10px}#spark .eye.r{left:34px}
+#spark .body{position:absolute;left:50%;transform:translateX(-50%);top:64px;width:54px;height:52px;border-radius:12px;background:linear-gradient(#cddbe4,#9fb3c1);border:3px solid #6d7f8c}
+#spark .body:after{content:'⚡';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px}
+/* actions */
+#acts{flex:0 0 auto;display:flex;gap:10px;margin-top:8px}
+.btn{flex:1;border:none;border-radius:16px;padding:15px;font-family:Cairo;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(#63c96b,#3f9c47);box-shadow:0 6px 0 #2f7a36;cursor:pointer}
+.btn.orange{background:linear-gradient(#ffb545,#ef8b1f);box-shadow:0 6px 0 #b96a12}
+.btn.grey{background:linear-gradient(#c9b79c,#a89170);box-shadow:0 6px 0 #7d6a4e}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.btn:disabled{filter:grayscale(.5);opacity:.5}
+#toast{position:absolute;left:50%;top:16%;transform:translate(-50%,-10px);background:#fff;border:4px solid #b3703a;border-radius:14px;padding:8px 16px;font-weight:900;font-size:16px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#modal{position:absolute;inset:0;background:rgba(90,53,23,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:30}
+#modal.on{display:flex}
+#card{background:#fffaf0;border:6px solid #b3703a;border-radius:22px;padding:18px;max-width:460px;width:100%;text-align:center;box-shadow:0 12px 0 rgba(90,53,23,.35)}
+#card h2{font-size:22px;margin-bottom:6px}
+#card p{font-weight:800;font-size:15px;line-height:1.5}
+#card .btn{margin-top:12px}
+.stars{font-size:32px;letter-spacing:4px;margin:6px 0}
+#cert{background:linear-gradient(#fffdf6,#ffefd2);border:6px double #b3703a;border-radius:16px;padding:14px;margin-top:8px}
+#cert .nm{font-size:24px;font-weight:900;color:#a4541c;margin:6px 0}
+@media(max-width:520px){#title{font-size:16px}.pill{font-size:12px;padding:4px 8px}#item{width:92px;height:92px;font-size:48px}.tag{font-size:14px;padding:4px 9px}.btn{font-size:15px;padding:13px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="pill">💰 <b id="budget">100</b></div>
+    <div id="title">مزاد سبارك 🤖</div>
+    <div class="pill">📈 <b id="profit">0</b></div>
+  </div>
+  <div id="hall">
+    <div id="rivals"></div>
+    <div id="lot">
+      <div id="item">📻<div class="dmg"></div></div>
+      <div id="tags">
+        <div class="tag bid" id="tagBid">المزاد: <b>20</b><small>السعر المطلوب</small></div>
+        <div class="tag" id="tagVal">قيمته: <b>40</b><small>بيتباع بكام</small></div>
+      </div>
+    </div>
+    <div id="belt"></div>
+    <div id="spark"><div class="ant"></div><div class="head"><div class="eye l"></div><div class="eye r"></div></div><div class="body"></div></div>
+  </div>
+  <div id="acts">
+    <button class="btn" id="bBuy">اشتري 🛒</button>
+    <button class="btn grey" id="bPass">سيبها ➡️</button>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="modal"><div id="card"></div></div>
+<script>
+const params=new URLSearchParams(location.search);
+const CHILD=(params.get('child')||'بطل').slice(0,14);
+const $=id=>document.getElementById(id);
+
+const ITEMS=[
+  {e:'📻',n:'راديو'},{e:'🪑',n:'كرسي'},{e:'🧸',n:'دبدوب'},{e:'⌚',n:'ساعة'},
+  {e:'📚',n:'كتب'},{e:'🪞',n:'مراية'},{e:'🚲',n:'عجلة'},{e:'🎸',n:'جيتار'}
+];
+const LEVELS=[
+  {budget:100,rivals:0,repair:false,hidden:false,lots:4},
+  {budget:100,rivals:2,repair:true,hidden:false,lots:4},
+  {budget:250,rivals:2,repair:true,hidden:true,lots:5}
+];
+let S={lvl:0,li:0,budget:100,profit:0,cur:null,rivBid:0,busy:false};
+
+function beep(f=600,d=.09,type='sine',vol=.15){
+  try{window.AC=window.AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;
+    o.connect(g);g.connect(AC.destination);const t=AC.currentTime;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.02);}catch(e){}
+}
+function chord(){[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.11),i*90));}
+let tt=null;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1600);}
+
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function newLot(){
+  const L=LEVELS[S.lvl];
+  const it=ITEMS[rnd(0,ITEMS.length-1)];
+  const val=rnd(20,60)+ (S.lvl*10);
+  let price=Math.max(10,Math.round(val*(S.lvl===0?0.6:0.9)));
+  const repair=L.repair?rnd(0,Math.round(val*0.3)):0;
+  S.cur={e:it.e,n:it.n,val:val,price:price,repair:repair};
+  S.rivBid=0;S.busy=false;
+  $('item').firstChild.textContent=it.e;
+  $('item').querySelector('.dmg').textContent=repair>0?'🔧':'';
+  $('tagBid').innerHTML='المزاد: <b>'+price+'</b><small>السعر المطلوب</small>';
+  $('tagVal').innerHTML= L.hidden ? 'قيمته: <b>؟</b><small>اعرف من شكلها</small>' : 'قيمته: <b>'+val+'</b><small>بيتباع بكام</small>';
+  if(L.repair && repair>0) $('tagVal').innerHTML+='';
+  $('budget').textContent=S.budget;
+  $('profit').textContent=S.profit;
+  // rivals
+  const rv=$('rivals');rv.innerHTML='';
+  if(L.rivals){
+    const faces=['👩','🧔','👴'];
+    for(let i=0;i<L.rivals;i++){
+      const d=document.createElement('div');d.className='riv';d.id='riv'+i;
+      d.innerHTML='<div class="f">'+faces[i]+'</div><div>'+(10+i*10)+'</div>';
+      rv.appendChild(d);
+    }
+    setTimeout(()=>{
+      if(S.busy)return;
+      S.rivBid=S.cur.price+rnd(5,20);
+      $('riv0').classList.add('hi');
+      $('riv0').querySelector('div:last-child').textContent=S.rivBid;
+      toast('منافسك زايد لـ '+S.rivBid+'!');
+      beep(380,.12,'square',.1);
+    },1200);
+  }
+}
+function buy(){
+  if(S.busy)return;S.busy=true;
+  const c=S.cur;
+  const pay=Math.max(c.price,S.rivBid);
+  if(pay>S.budget){toast('مش معاك فلوس كفاية 😅');S.busy=false;return;}
+  const total=pay+c.repair;
+  const gain=c.val-total;
+  S.budget-=total;
+  S.profit+=gain;
+  $('budget').textContent=S.budget;$('profit').textContent=S.profit;
+  $('tagVal').innerHTML='قيمته: <b>'+c.val+'</b><small>بيتباع بكام</small>';
+  if(gain>=0){chord();toast('كسبت '+gain+' 🎉');}
+  else{beep(200,.3,'sawtooth',.13);toast('خسرت '+Math.abs(gain)+' 😬 دفعت أكتر من قيمته');}
+  setTimeout(nextLot,1700);
+}
+function pass(){
+  if(S.busy)return;S.busy=true;
+  beep(300,.12);
+  toast('سيبتها — القيمة كانت '+S.cur.val);
+  setTimeout(nextLot,1200);
+}
+function nextLot(){
+  S.li++;
+  const L=LEVELS[S.lvl];
+  if(S.li>=L.lots){
+    if(S.lvl<LEVELS.length-1){
+      modal('<h2>خلصت المستوى '+(S.lvl+1)+' 🎉</h2><div class="stars">⭐⭐⭐</div><p>ربحك '+S.profit+' وباقي معاك '+S.budget+'.<br>المستوى الجاي فيه منافسين وتصليح!</p><button class="btn" id="mNext">يلا!</button>',()=>{
+        S.lvl++;S.li=0;S.budget=LEVELS[S.lvl].budget;$('budget').textContent=S.budget;closeModal();newLot();
+      });
+    }else{
+      modal('<h2>مبروك يا '+CHILD+'! 🏆</h2><div class="stars">⭐⭐⭐</div><div id="cert"><div style="font-weight:900">شهادة مزاد سبارك</div><div class="nm">'+CHILD+'</div><div style="font-weight:800">خلّصت التلات مستويات وربحت '+S.profit+' 💰</div></div><button class="btn" id="mAgain">العب تاني</button>',()=>location.reload());
+    }
+    return;
+  }
+  newLot();
+}
+function modal(html,cb){$('card').innerHTML=html;$('modal').classList.add('on');const b=$('card').querySelector('.btn');if(b)b.onclick=cb;}
+function closeModal(){$('modal').classList.remove('on');}
+
+$('bBuy').onclick=buy;
+$('bPass').onclick=pass;
+newLot();
+window.__dbg={S,buy,pass,LEVELS};
+if(params.get('auto')){setTimeout(()=>{if(S.cur.price<S.cur.val)buy();else pass();},700);}
+</script>
+</body>
+</html>
