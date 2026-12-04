@@ -74,7 +74,7 @@ body{font-family:Cairo,system-ui,sans-serif;background:radial-gradient(1200px 60
     <button class="guess" id="gA">يطفو</button>
     <button class="guess alt" id="gB">يغوص</button>
   </div>
-  <div id="book">📖 دفتر المختبر: لسه مفيش نتيجة</div>
+  <div id="book">📖 دفتر المختبر: لا توجد نتيجة بعد</div>
 </div>
 <div id="toast"></div>
 <div id="modal"><div id="card"></div></div>
@@ -85,15 +85,15 @@ const $=id=>document.getElementById(id);
 
 /* ---------- experiments: level 1 = float/sink + colour mixing ---------- */
 const LEVELS=[
- [ {type:'float',icon:'⚽',name:'الكورة',answer:'float',why:'الكورة مليانة هوا، عشان كده بتطفو على الماية'},
-   {type:'float',icon:'🪨',name:'الطوبة',answer:'sink',why:'الطوبة تقيلة، عشان كده بتغوص لتحت'},
-   {type:'float',icon:'🪵',name:'قطعة الخشب',answer:'float',why:'الخشب أخف من الماية، فبيطفو'},
-   {type:'float',icon:'🥄',name:'المعلقة',answer:'sink',why:'المعلقة معدن تقيل، بتغوص'} ],
- [ {type:'plant',need:'sun',why:'من غير شمس النبتة مش بتقدر تعمل أكلها وبتضعف'},
-   {type:'plant',need:'water',why:'من غير ماية النبتة بتعطش وبتدبل'},
-   {type:'plant',need:'air',why:'النبتة بتتنفس هوا زي ما إحنا بنتنفس'} ],
- [ {type:'magnet',why:'المسمار والمشبك معدن، المغناطيس بيجذبهم'},
-   {type:'circuit',why:'البطارية + السلك + اللمبة = دايرة كهربا كاملة، واللمبة بتنور'} ]
+ [ {type:'float',icon:'⚽',name:'الكرة',answer:'float',why:'الكرة مملوءة بالهواء، لذلك تطفو على الماء'},
+   {type:'float',icon:'🪨',name:'الطوبة',answer:'sink',why:'الطوبة ثقيلة، لذلك تغوص إلى الأسفل'},
+   {type:'float',icon:'🪵',name:'قطعة الخشب',answer:'float',why:'الخشب أخفّ من الماء، فيطفو'},
+   {type:'float',icon:'🥄',name:'الملعقة',answer:'sink',why:'الملعقة معدن ثقيل، فتغوص'} ],
+ [ {type:'plant',need:'sun',why:'من دون شمس لا تستطيع النبتة صنع غذائها فتضعف'},
+   {type:'plant',need:'water',why:'من دون ماء تعطش النبتة وتذبل'},
+   {type:'plant',need:'air',why:'النبتة تتنفس الهواء كما نتنفس نحن'} ],
+ [ {type:'magnet',why:'المسمار والمشبك من المعدن، والمغناطيس يجذبهما'},
+   {type:'circuit',why:'البطارية + السلك + المصباح = دائرة كهربائية كاملة، والمصباح يضيء'} ]
 ];
 let S={lvl:0,ei:0,stars:0,busy:false};
 
@@ -122,16 +122,16 @@ function show(){
   if(e.type==='float'){
     $('water').style.background='linear-gradient(#8fd0f5,#4aa8dd)';$('water').style.height='62%';
     $('obj').textContent=e.icon;
-    $('ask').textContent='إيه اللي هيحصل لو حطينا '+e.name+' في الماية؟';
+    $('ask').textContent='ماذا سيحدث لو وضعنا '+e.name+' في الماء؟';
     const a1=mkBtn('gA','يطفو ⬆️'),a2=mkBtn('gB','يغوص ⬇️','alt');
     a1.onclick=()=>answer('A');a2.onclick=()=>answer('B');
-    $('book').textContent='دفتر المختبر: خمّن الأول، وبعدين نجرب';
+    $('book').textContent='دفتر المختبر: خمّن أولًا، ثم نجرّب';
   }
   if(e.type==='plant'){
     $('water').style.background='linear-gradient(#a9723e,#6b4420)';$('water').style.height='52%';
     $('obj').textContent='🌰';$('obj').style.top='44%';
-    $('ask').textContent='النبتة محتاجة إيه عشان تكبر؟ دوس على اللي تحتاجه وبعدين كبّرها';
-    [['sun','شمس'],['water','ماية'],['air','هوا']].forEach(function(pair){
+    $('ask').textContent='ماذا تحتاج النبتة لتكبر؟ اضغط على ما تحتاجه ثم كبّرها';
+    [['sun','شمس'],['water','ماء'],['air','هواء']].forEach(function(pair){
       const k=pair[0],t=pair[1];
       const b=mkBtn('p_'+k,t);
       b.style.opacity=.55;
@@ -142,12 +142,12 @@ function show(){
     });
     const go=mkBtn('p_go','كبّرها','alt');
     go.onclick=function(){plantGo(e);};
-    $('book').textContent='دفتر المختبر: فكّر إيه اللي كل نبتة محتاجاه';
+    $('book').textContent='دفتر المختبر: فكّر فيما تحتاجه كل نبتة';
   }
   if(e.type==='magnet'){
     $('water').style.background='linear-gradient(#8fd0f5,#4aa8dd)';$('water').style.height='62%';
     $('obj').textContent='🧲';$('obj').style.top='34%';
-    $('ask').textContent='المغناطيس هيجذب إيه من دول؟ اختار وبعدين جرب';
+    $('ask').textContent='ماذا سيجذب المغناطيس من هذه الأشياء؟ اختر ثم جرّب';
     [['nail','مسمار'],['clip','مشبك'],['paper','ورق'],['pen','قلم']].forEach(function(pair){
       const k=pair[0],t=pair[1];
       const b=mkBtn('m_'+k,t);
@@ -155,39 +155,39 @@ function show(){
         b.style.background=magPicks[k]?'linear-gradient(#63c96b,#3f9c47)':'';
         beep(magPicks[k]?600:380,.07);};
     });
-    const go=mkBtn('m_go','جرب','alt');go.onclick=function(){magnetGo(e);};
-    $('book').textContent='دفتر المختبر: إيه اللي بيتجذب للمغناطيس؟';
+    const go=mkBtn('m_go','جرّب','alt');go.onclick=function(){magnetGo(e);};
+    $('book').textContent='دفتر المختبر: ما الذي ينجذب إلى المغناطيس؟';
   }
   if(e.type==='circuit'){
     $('water').style.background='linear-gradient(#8fd0f5,#4aa8dd)';$('water').style.height='62%';
     $('obj').textContent='💡';$('obj').style.top='34%';
-    $('ask').textContent='الدايرة ناقصة حاجة… اختار القطعة الناقصة عشان اللمبة تنور';
-    [['batt','بطارية'],['wire','سلك'],['bulb','لمبة']].forEach(function(pair){
+    $('ask').textContent='الدائرة ناقصة… اختر القطعة الناقصة لكي يضيء المصباح';
+    [['batt','بطارية'],['wire','سلك'],['bulb','مصباح']].forEach(function(pair){
       const k=pair[0],t=pair[1];
       const b=mkBtn('c_'+k,t);
       b.onclick=function(){circuitGo(e,k);};
     });
-    $('book').textContent='دفتر المختبر: البطارية + السلك + اللمبة';
+    $('book').textContent='دفتر المختبر: البطارية + السلك + المصباح';
   }
   S.busy=false;
 }
 function plantGo(e){
   if(S.busy)return;S.busy=true;
   const all=plantPicks.sun&&plantPicks.water&&plantPicks.air;
-  const miss=!plantPicks.sun?'الشمس':(!plantPicks.water?'الماية':'الهوا');
+  const miss=!plantPicks.sun?'الشمس':(!plantPicks.water?'الماء':'الهواء');
   $('obj').textContent=all?'🌿':'🥀';
-  if(all){S.stars++;$('stars').textContent=S.stars;chord();$('book').textContent='صح! النبتة كبرت. '+e.why;}
-  else{beep(200,.3,'sawtooth',.12);$('book').textContent='نسيت '+miss+'. '+e.why;}
-  toast(all?'برافو يا '+CHILD+'!':'لسه محتاجة حاجة');
+  if(all){S.stars++;$('stars').textContent=S.stars;chord();$('book').textContent='صحيح! كبرت النبتة. '+e.why;}
+  else{beep(200,.3,'sawtooth',.12);$('book').textContent='نسيتَ '+miss+'. '+e.why;}
+  toast(all?'أحسنت يا '+CHILD+'!':'ما زالت تحتاج إلى شيء');
   setTimeout(next,1900);
 }
 function magnetGo(e){
   if(S.busy)return;S.busy=true;
   const right=(!!magPicks.nail)&&(!!magPicks.clip)&&!magPicks.paper&&!magPicks.pen;
   $('obj').textContent=right?'🔩📎':'🧲';
-  if(right){S.stars++;$('stars').textContent=S.stars;chord();$('book').textContent='صح! '+e.why;}
-  else{beep(200,.3,'sawtooth',.12);$('book').textContent='المغناطيس بيجذب المعدن بس. '+e.why;}
-  toast(right?'تمام يا '+CHILD+'!':'شوف تاني');
+  if(right){S.stars++;$('stars').textContent=S.stars;chord();$('book').textContent='صحيح! '+e.why;}
+  else{beep(200,.3,'sawtooth',.12);$('book').textContent='المغناطيس يجذب المعدن فقط. '+e.why;}
+  toast(right?'أحسنت يا '+CHILD+'!':'انظر مرة أخرى');
   setTimeout(next,1900);
 }
 function circuitGo(e,k){
@@ -195,8 +195,8 @@ function circuitGo(e,k){
   $('obj').textContent='💡';
   $('obj').style.textShadow='0 0 24px #ffd166';
   S.stars++;$('stars').textContent=S.stars;chord();
-  $('book').textContent='اللمبة نورت! '+e.why;
-  toast('نورت يا '+CHILD+'!');
+  $('book').textContent='أضاء المصباح! '+e.why;
+  toast('أضاء المصباح يا '+CHILD+'!');
   setTimeout(function(){$('obj').style.textShadow='';next();},1900);
 }
 function answer(which){
@@ -208,9 +208,9 @@ function answer(which){
   $('obj').style.top=(e.answer==='float'?'38%':'78%');
   beep(e.answer==='float'?520:260,.25,'sine',.12);
   setTimeout(function(){
-    if(right){S.stars++;$('stars').textContent=S.stars;chord();$('book').textContent='صح! '+e.why;}
-    else{beep(200,.3,'sawtooth',.12);$('book').textContent='مش المرة دي. '+e.why;}
-    toast(right?'عاش يا '+CHILD+'!':'قربت… شوف النتيجة');
+    if(right){S.stars++;$('stars').textContent=S.stars;chord();$('book').textContent='صحيح! '+e.why;}
+    else{beep(200,.3,'sawtooth',.12);$('book').textContent='ليس هذه المرة. '+e.why;}
+    toast(right?'أحسنت يا '+CHILD+'!':'اقتربتَ… انظر إلى النتيجة');
     setTimeout(next,1900);
   },950);
 }
@@ -218,11 +218,11 @@ function next(){
   S.ei++;
   if(S.ei>=LEVELS[S.lvl].length){
     if(S.lvl<LEVELS.length-1){
-      modal('<h2>خلصت المستوى '+(S.lvl+1)+' 🎉</h2><div class="stars">⭐⭐⭐</div><p>معاك '+S.stars+' '+(S.stars>=3&&S.stars<=10?'نجوم':'نجمة')+'. جاهز للتجارب اللي بعدها؟</p><button class="btn" id="mNext">يلا!</button>',()=>{
+      modal('<h2>انتهى المستوى '+(S.lvl+1)+' 🎉</h2><div class="stars">⭐⭐⭐</div><p>معك '+S.stars+' '+(S.stars>=3&&S.stars<=10?'نجوم':'نجمة')+'. هل أنت جاهز للتجارب التالية؟</p><button class="btn" id="mNext">هيا!</button>',()=>{
         S.lvl++;S.ei=0;$('lvl').textContent=S.lvl+1;closeModal();show();
       });
     }else{
-      modal('<h2>مبروك يا '+CHILD+'! 🏆</h2><div class="stars">⭐⭐⭐</div><div id="cert"><div style="font-weight:900">شهادة مختبر آدم</div><div class="nm">'+CHILD+'</div><div style="font-weight:800">خلّصت التلات مستويات وجمعت '+S.stars+' '+(S.stars>=3&&S.stars<=10?'نجوم':'نجمة')+' 🔬</div></div><button class="btn" id="mAgain">العب تاني</button>',()=>location.reload());
+      modal('<h2>مبروك يا '+CHILD+'! 🏆</h2><div class="stars">⭐⭐⭐</div><div id="cert"><div style="font-weight:900">شهادة مختبر آدم</div><div class="nm">'+CHILD+'</div><div style="font-weight:800">أنهيتَ المستويات الثلاثة وجمعتَ '+S.stars+' '+(S.stars>=3&&S.stars<=10?'نجوم':'نجمة')+' 🔬</div></div><button class="btn" id="mAgain">العب مرة أخرى</button>',()=>location.reload());
     }
     return;
   }
