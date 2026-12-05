@@ -122,8 +122,9 @@ body{
 body.stage3d{background:#f6d7ac}
 body.stage3d #boardWrap,body.stage3d #ovenSlot{display:none}
 body.stage3d #talia{display:block;left:2px;bottom:26px;z-index:3;transform-origin:left bottom;
-  transform:scale(1.6);filter:drop-shadow(0 10px 14px rgba(90,40,10,.35));animation:taliaIdle 2.6s ease-in-out infinite}
-@keyframes taliaIdle{0%,100%{transform:scale(1.6) translateY(0) rotate(-1.2deg)}50%{transform:scale(1.6) translateY(-7px) rotate(1.2deg)}}
+  transform:scale(var(--tscale,1.6));filter:drop-shadow(0 10px 14px rgba(90,40,10,.35));animation:taliaIdle 2.6s ease-in-out infinite}
+@media (max-width:520px){body.stage3d #talia{--tscale:1.15}}
+@keyframes taliaIdle{0%,100%{transform:scale(var(--tscale,1.6)) translateY(0) rotate(-1.2deg)}50%{transform:scale(var(--tscale,1.6)) translateY(-7px) rotate(1.2deg)}}
 body.stage3d #kitchen{padding-left:0}
 </style>
 </head>
