@@ -115,10 +115,21 @@ body{
 }
 #talia{width:74px;height:175px}#talia img{position:absolute;left:0;bottom:0;height:175px;width:auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.18))}
 #talia img,#adam img,#spark img{max-width:none!important;object-fit:contain}
+
+/* ---------- 3D stage (Three.js) ---------- */
+#c3d{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+#top,#cust,#tray,#acts{position:relative;z-index:2}
+body.stage3d{background:#f6d7ac}
+body.stage3d #boardWrap,body.stage3d #ovenSlot{display:none}
+body.stage3d #talia{display:block;left:2px;bottom:26px;z-index:3;transform-origin:left bottom;
+  transform:scale(1.6);filter:drop-shadow(0 10px 14px rgba(90,40,10,.35));animation:taliaIdle 2.6s ease-in-out infinite}
+@keyframes taliaIdle{0%,100%{transform:scale(1.6) translateY(0) rotate(-1.2deg)}50%{transform:scale(1.6) translateY(-7px) rotate(1.2deg)}}
+body.stage3d #kitchen{padding-left:0}
 </style>
 </head>
 <body>
 <div id="app">
+  <canvas id="c3d"></canvas>
   <div id="top">
     <div class="pill">🪙 <b id="coins">0</b></div>
     <div id="title">بيتزا تاليا 🍕</div>
@@ -364,7 +375,336 @@ if(params.get('auto')){
   },400);
 }
 </script>
+<script type="module">
+// بيتزا تاليا — 3D kitchen stage (Three.js r160)
+// The character stays his approved Talia artwork (the webp already in the page, animated in CSS).
+// Everything here is room and food: procedural geometry + canvas textures only, no third-party assets.
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+const canvas = document.getElementById('c3d');
+const app = document.getElementById('app');
+if (!canvas || !app) throw new Error('no canvas');
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf3cf9c);
+scene.fog = new THREE.Fog(0xf3cf9c, 10, 20);
+
+const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 60);
+camera.position.set(0, 2.0, 4.35);
+camera.lookAt(0, 1.42, -0.15);
+
+/* ---------- lights: one warm key with shadows, cool fill, oven glow ---------- */
+const hemi = new THREE.HemisphereLight(0xfff1d6, 0x8c5a34, 0.55);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xfff0cf, 2.1);
+key.position.set(-3.2, 6.4, 4.2);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
+key.shadow.bias = -0.0008;
+key.shadow.radius = 9;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xbfd8ff, 0.5);
+fill.position.set(4, 3.4, 2.6);
+scene.add(fill);
+const ovenLight = new THREE.PointLight(0xff7a2a, 0, 5, 2);
+ovenLight.position.set(1.05, 1.55, .05);
+scene.add(ovenLight);
+
+/* ---------- procedural textures ---------- */
+function tex(draw, w = 256, h = 256, rx = 1, ry = 1) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const woodTex = tex((g, w, h) => {
+  g.fillStyle = '#c98a4f'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) {
+    g.strokeStyle = `rgba(${120 + Math.random() * 60 | 0},${70 + Math.random() * 40 | 0},30,.32)`;
+    g.lineWidth = 1 + Math.random() * 2.4; g.beginPath();
+    const y = Math.random() * h; g.moveTo(0, y);
+    g.bezierCurveTo(w * .3, y + 9, w * .6, y - 9, w, y + 4); g.stroke();
+  }
+}, 256, 256, 4, 4);
+const tileTex = tex((g, w, h) => {
+  g.fillStyle = '#fdf3e2'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#e6cdab'; g.lineWidth = 7;
+  for (let i = 0; i <= 4; i++) {
+    g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, h); g.stroke();
+    g.beginPath(); g.moveTo(0, i * h / 4); g.lineTo(w, i * h / 4); g.stroke();
+  }
+}, 256, 256, 3, 3);
+const crustTex = tex((g, w, h) => {
+  const grd = g.createRadialGradient(w / 2, h / 2, 8, w / 2, h / 2, w / 2);
+  grd.addColorStop(0, '#f6dca8'); grd.addColorStop(.68, '#eac487'); grd.addColorStop(.86, '#dcaa63'); grd.addColorStop(1, '#c48f4a');
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 190; i++) {
+    g.fillStyle = `rgba(150,100,50,${Math.random() * .22})`;
+    g.beginPath(); g.arc(Math.random() * w, Math.random() * h, Math.random() * 4.5, 0, 7); g.fill();
+  }
+}, 256, 256);
+const doughTex = tex((g, w, h) => {
+  g.fillStyle = '#f0d7a4'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 220; i++) {
+    g.fillStyle = `rgba(200,160,110,${Math.random() * .3})`;
+    g.beginPath(); g.arc(Math.random() * w, Math.random() * h, Math.random() * 3, 0, 7); g.fill();
+  }
+}, 128, 128);
+
+/* ---------- room ---------- */
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 16), new THREE.MeshStandardMaterial({ map: woodTex, roughness: .82 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = 0; floor.receiveShadow = true; scene.add(floor);
+
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(20, 9), new THREE.MeshStandardMaterial({ map: tileTex, roughness: .95 }));
+wall.position.set(0, 3.4, -2.9); wall.receiveShadow = true; scene.add(wall);
+
+// window: complete frame, mullions and a simple view outside
+const skyTex = tex((g, w, h) => {
+  const sky = g.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#bfe0ff'); sky.addColorStop(.55, '#e8f3ff'); sky.addColorStop(1, '#ffeccd');
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  const roofs = [[0.02, 0.72], [0.22, 0.66], [0.44, 0.74], [0.66, 0.68], [0.84, 0.75]];
+  roofs.forEach(([x, top], i) => {
+    const bw = w * 0.2, bh = h * (1 - top);
+    g.fillStyle = i % 2 ? '#c2ab90' : '#d3bfa4';
+    g.fillRect(x * w, top * h, bw, bh);
+    g.fillStyle = '#8d7a63';
+    g.fillRect(x * w, top * h, bw, h * .02);
+    g.fillStyle = 'rgba(120,100,80,.55)';
+    for (let k = 0; k < 3; k++) g.fillRect(x * w + 8 + k * 22, top * h + 14, 9, 12);
+  });
+  g.fillStyle = 'rgba(255,255,255,.55)';
+  g.beginPath(); g.ellipse(w * .78, h * .2, 26, 12, 0, 0, 7); g.fill();
+  g.beginPath(); g.ellipse(w * .3, h * .14, 20, 10, 0, 0, 7); g.fill();
+}, 256, 192);
+const winW = 2.15, winH = 1.5, winX = -1.85, winY = 3.0;
+const view = new THREE.Mesh(new THREE.PlaneGeometry(winW, winH), new THREE.MeshBasicMaterial({ map: skyTex }));
+view.position.set(winX, winY, -2.88); scene.add(view);
+const frameMat = new THREE.MeshStandardMaterial({ color: 0xfdf7ee, roughness: .55 });
+const frameZ = -2.83;
+[[winW + .16, .1, 0, winH / 2 + .05], [winW + .16, .1, 0, -winH / 2 - .05]].forEach(([w, h, x, y]) => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .12), frameMat);
+  b.position.set(winX + x, winY + y, frameZ); b.castShadow = true; scene.add(b);
+});
+[[.1, winH + .2, -winW / 2 - .05, 0], [.1, winH + .2, winW / 2 + .05, 0]].forEach(([w, h, x, y]) => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .12), frameMat);
+  b.position.set(winX + x, winY + y, frameZ); b.castShadow = true; scene.add(b);
+});
+[[winW, .05, 0], [.05, winH, 0]].forEach(([w, h]) => {
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, .07), frameMat);
+  bar.position.set(winX, winY, frameZ + .02); scene.add(bar);
+});
+const sill = new THREE.Mesh(new THREE.BoxGeometry(winW + .3, .09, .26), frameMat);
+sill.position.set(winX, winY - winH / 2 - .12, -2.76); sill.castShadow = true; scene.add(sill);
+const winLight = new THREE.PointLight(0xdcefff, 1.0, 8, 2);
+winLight.position.set(winX, winY, -2.1); scene.add(winLight);
+
+// counter: thin band, seen almost edge-on so it never eats the phone screen
+const counterTex = woodTex.clone(); counterTex.repeat.set(1.1, 1); counterTex.needsUpdate = true;
+const counterMat = new THREE.MeshStandardMaterial({ map: counterTex, color: 0xf6ddc0, roughness: .58 });
+const counter = new THREE.Mesh(new THREE.BoxGeometry(9, .26, 1.5), counterMat);
+counter.position.set(0, 1.02, .15); counter.castShadow = counter.receiveShadow = true; scene.add(counter);
+const counterLip = new THREE.Mesh(new THREE.BoxGeometry(9, .1, .06), new THREE.MeshStandardMaterial({ color: 0x8b5326, roughness: .7 }));
+counterLip.position.set(0, .93, .9); scene.add(counterLip);
+
+// shelf with jars
+const shelf = new THREE.Mesh(new THREE.BoxGeometry(4.6, .1, .62), counterMat);
+shelf.position.set(.95, 2.55, -2.5); shelf.castShadow = true; scene.add(shelf);
+[0xe4573a, 0xf2c14e, 0x6fae4a, 0xd9d3c3, 0xb56a2f].forEach((c, i) => {
+  const jar = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .4, 18), new THREE.MeshStandardMaterial({ color: c, roughness: .32, metalness: .05 }));
+  jar.position.set(-.85 + i * .62, 2.8, -2.5); jar.castShadow = false; scene.add(jar);
+});
+
+/* ---------- oven: real cavity, drop-down door, glow inside ---------- */
+const oven = new THREE.Group();
+const steel = new THREE.MeshStandardMaterial({ color: 0x7d838d, roughness: .38, metalness: .6 });
+const steelDark = new THREE.MeshStandardMaterial({ color: 0x4d525a, roughness: .45, metalness: .55 });
+const W = 1.6, H = 1.05, D = 1.15, T = .09;
+const OW = 1.16, OH = .58;
+
+function slab(w, h, d, x, y, z, mat) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || steel);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; oven.add(m); return m;
+}
+slab(W, T, D, 0, H - T / 2, 0);
+slab(W, T, D, 0, T / 2, 0);
+slab(T, H, D, -W / 2 + T / 2, H / 2, 0);
+slab(T, H, D, W / 2 - T / 2, H / 2, 0);
+slab(W, H, T, 0, H / 2, -D / 2 + T / 2, steelDark);
+const fz = D / 2 - .02;
+slab(W, (H - OH) / 2, .06, 0, H - (H - OH) / 4, fz);
+slab(W, (H - OH) / 2, .06, 0, (H - OH) / 4, fz);
+slab((W - OW) / 2, OH, .06, -(OW / 2 + (W - OW) / 4), H / 2, fz);
+slab((W - OW) / 2, OH, .06, OW / 2 + (W - OW) / 4, H / 2, fz);
+
+const inner = new THREE.Mesh(new THREE.BoxGeometry(OW, OH, D - 2 * T), new THREE.MeshStandardMaterial({ color: 0x2e1d12, roughness: .9, emissive: 0x38160a, emissiveIntensity: .55 }));
+inner.position.set(0, H / 2, -0.02); oven.add(inner);
+const mouth = new THREE.Mesh(new THREE.PlaneGeometry(OW * .96, OH * .9), new THREE.MeshStandardMaterial({ color: 0x2a1408, emissive: 0xff6a1c, emissiveIntensity: 1.15, roughness: .6 }));
+mouth.position.set(0, H / 2, -D / 2 + T + .03); oven.add(mouth);
+
+const doorPivot = new THREE.Group();
+doorPivot.position.set(0, T, D / 2 + .02);
+const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(W * .96, OH + .1, .06), steelDark);
+doorFrame.position.set(0, (OH + .1) / 2, 0); doorFrame.castShadow = true;
+doorPivot.add(doorFrame);
+const glass = new THREE.Mesh(new THREE.PlaneGeometry(W * .66, OH * .5), new THREE.MeshPhysicalMaterial({ color: 0x2a1a10, transparent: true, opacity: .5, roughness: .08, metalness: 0, emissive: 0xff5a12, emissiveIntensity: .18 }));
+glass.position.set(0, (OH + .1) / 2, .035); doorPivot.add(glass);
+const handle = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, W * .8, 12), new THREE.MeshStandardMaterial({ color: 0xe2e2e8, metalness: .85, roughness: .22 }));
+handle.rotation.z = Math.PI / 2; handle.position.set(0, OH + .02, .07); doorPivot.add(handle);
+doorPivot.rotation.x = 0.08;
+oven.add(doorPivot);
+
+[[-.6, .35], [.6, .35], [-.6, -.35], [.6, -.35]].forEach(([x, z]) => {
+  const f = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .1, 10), steelDark);
+  f.position.set(x, -.05, z); oven.add(f);
+});
+
+oven.position.set(1.05, 1.15, -.45);
+oven.scale.setScalar(.8);
+oven.rotation.y = -.16;
+scene.add(oven);
+
+/* ---------- pizza: built in layers ---------- */
+const pizza = new THREE.Group();
+pizza.position.set(-0.35, 1.19, .18);
+scene.add(pizza);
+
+const plate = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.0, .05, 56), new THREE.MeshStandardMaterial({ color: 0xf2e8d6, roughness: .38 }));
+plate.position.y = -.045; plate.castShadow = true; plate.receiveShadow = true;
+pizza.add(plate);
+const contactTex = tex((g, w, h) => {
+  const grd = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2);
+  grd.addColorStop(0, 'rgba(90,50,20,.55)'); grd.addColorStop(.65, 'rgba(90,50,20,.22)'); grd.addColorStop(1, 'rgba(90,50,20,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+}, 128, 128);
+const contact = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 2.7), new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false }));
+contact.rotation.x = -Math.PI / 2; contact.position.y = -.072;
+pizza.add(contact);
+
+const crust = new THREE.Mesh(new THREE.CylinderGeometry(1.0, .96, .09, 56), new THREE.MeshStandardMaterial({ map: crustTex, roughness: .88 }));
+crust.castShadow = crust.receiveShadow = true;
+const doughLayer = new THREE.Mesh(new THREE.CylinderGeometry(.94, .92, .05, 56), new THREE.MeshStandardMaterial({ map: doughTex, roughness: .92 }));
+doughLayer.position.y = .06;
+const sauce = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, .04, 48), new THREE.MeshStandardMaterial({ color: 0xc0341c, roughness: .48 }));
+sauce.position.y = .1;
+const cheese = new THREE.Group(); cheese.position.y = .13;
+pizza.add(crust, doughLayer, sauce, cheese);
+
+const CHEESE_N = 11;
+for (let i = 0; i < CHEESE_N; i++) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(.115, 14, 12), new THREE.MeshStandardMaterial({ color: 0xf8dd93, roughness: .45 }));
+  const a = (i / CHEESE_N) * Math.PI * 2, r = .16 + Math.random() * .5;
+  b.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+  b.scale.set(1, .38, 1); b.castShadow = true; cheese.add(b);
+}
+
+const TOP = { tomato: 0xff5a33, olive: 0x2b2620, pepper: 0x3f9a3f };
+const topGroups = {};
+Object.keys(TOP).forEach(k => { const g = new THREE.Group(); g.position.y = .19; pizza.add(g); topGroups[k] = g; });
+
+function makeTop(kind, i) {
+  let m;
+  if (kind === 'tomato') m = new THREE.Mesh(new THREE.CylinderGeometry(.165, .165, .05, 22), new THREE.MeshStandardMaterial({ color: TOP.tomato, roughness: .42 }));
+  else if (kind === 'olive') m = new THREE.Mesh(new THREE.TorusGeometry(.085, .04, 8, 18), new THREE.MeshStandardMaterial({ color: TOP.olive, roughness: .55 }));
+  else m = new THREE.Mesh(new THREE.BoxGeometry(.2, .05, .11), new THREE.MeshStandardMaterial({ color: TOP.pepper, roughness: .5 }));
+  const a = i * 2.399, r = .2 + ((i * 0.19) % 0.55);
+  m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+  m.rotation.y = a * 1.7;
+  m.castShadow = true;
+  m.userData.grow = 0;
+  return m;
+}
+
+/* ---------- steam ---------- */
+const steam = new THREE.Group();
+pizza.add(steam);
+const puffs = [];
+for (let i = 0; i < 7; i++) {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(.14, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+  s.userData.seed = Math.random();
+  steam.add(s); puffs.push(s);
+}
+
+/* ---------- state sync ---------- */
+let S = null, t0 = performance.now();
+function sync(now) {
+  const t = (now - t0) / 1000;
+  if (!S && window.__dbg) S = window.__dbg.S;
+
+  crust.visible = !!(S && (S.dough || S.cheese));
+  doughLayer.visible = !!(S && S.dough);
+  sauce.visible = !!(S && S.sauce);
+  cheese.visible = !!(S && S.cheese);
+
+  const placed = (S && S.placed) || {};
+  Object.keys(topGroups).forEach(k => {
+    const want = Math.min(placed[k] || 0, 8);
+    const g = topGroups[k];
+    while (g.children.length < want) g.add(makeTop(k, g.children.length));
+    while (g.children.length > want) g.remove(g.children[g.children.length - 1]);
+    g.children.forEach(c => {
+      c.userData.grow = Math.min(1, (c.userData.grow || 0) + .1);
+      const p = 1 + Math.sin(t * 3 + c.position.x * 4) * .02;
+      c.scale.setScalar(c.userData.grow * p);
+    });
+  });
+
+  const baking = !!(S && S.baking);
+  const bakeT = Math.min(1, (S && S.bakeT) || 0);
+  const target = baking ? new THREE.Vector3(1.05, 1.6, -.3) : new THREE.Vector3(-0.35, 1.19, .18);
+  pizza.position.lerp(target, .25);
+  pizza.scale.setScalar(baking ? .45 : 1);
+  doorPivot.rotation.x += ((baking ? 1.34 : 0.08) - doorPivot.rotation.x) * .18;
+
+  mouth.material.emissiveIntensity = baking ? .6 + bakeT * 2.8 : .25 + Math.sin(t * 2.2) * .05;
+  glass.material.emissiveIntensity = baking ? .5 + bakeT * 2.2 : .3;
+  ovenLight.intensity = baking ? 1.1 + bakeT * 2.6 : .55;
+
+  const burn = (S && S.baked) ? bakeT : 0;
+  crust.material.color.setRGB(1 - burn * .5, 1 - burn * .58, 1 - burn * .64);
+
+  // steam rises once the pizza comes out hot
+  const hot = !!(S && S.baked) && bakeT < 1.05;
+  puffs.forEach((p, i) => {
+    const ph = (t * .55 + p.userData.seed) % 1;
+    p.position.set(Math.sin(ph * 6 + i) * .3, .2 + ph * 1.15, Math.cos(ph * 5 + i) * .25);
+    p.scale.setScalar(.5 + ph * 1.5);
+    p.material.opacity = hot ? Math.max(0, .38 * (1 - ph)) : 0;
+  });
+
+  if (!baking) pizza.rotation.y = Math.sin(t * .4) * .08;
+  renderer.render(scene, camera);
+  requestAnimationFrame(sync);
+}
+
+function resize() {
+  const r = app.getBoundingClientRect();
+  const w = Math.max(1, r.width), h = Math.max(1, r.height);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // keep the counter band at the bottom on any aspect: pull back on wide screens, come in on tall ones
+  const tall = h / w;
+  camera.position.set(0, 1.9 + tall * .12, 4.0 + tall * .55);
+  camera.lookAt(0, 1.45, -.1);
+  camera.updateProjectionMatrix();
+}
+resize();
+addEventListener('resize', resize);
+document.body.classList.add('stage3d');
+requestAnimationFrame(sync);
+
+</script>
 </body>
 </html>
-
-<!-- deploy trigger 2026-12-05T08:25Z -->
